@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mainland Oil — Station Map Dashboard</title>
+
+  <!-- Favicon -->
+  <link rel="shortcut icon" href="mainland logo.jpeg" type="image/x-icon">
+
+  <style>
+    :root{
+      --bg:#070b12;
+      --card:#0c121d;
+      --muted:#a7b2c3;
+      --text:#eef2ff;
+      --line:rgba(255,255,255,.10);
+
+      /* Brand colors */
+      --green: rgba(167, 205, 58, 1);
+      --red: rgba(237, 30, 36, 1);
+
+      --radius:18px;
+      --shadow: 0 18px 45px rgba(0,0,0,.40);
+      --max: 1120px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color: var(--text);
+      background:
+        radial-gradient(1000px 800px at 20% 10%, rgba(167,205,58,.18), transparent 55%),
+        radial-gradient(1000px 800px at 80% 30%, rgba(237,30,36,.14), transparent 55%),
+        var(--bg);
+    }
+    a{ color:inherit; text-decoration:none; }
+
+    .container{
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px 14px;
+      border:1px solid var(--line);
+      background: rgba(12,18,29,.78);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width: 0;
+    }
+
+    /* Logo space restored */
+    .logoBox{
+      /* width:54px;
+      height:54px; */
+      border-radius:14px;
+      /* border:1px solid rgba(255,255,255,.14); */
+      /* background: rgba(255,255,255,.05); */
+      display:grid;
+      place-items:center;
+      /* overflow:hidden;
+      flex: 0 0 54px; */
+    }
+    .logoBox img{
+      width:100%;
+      height:100%;
+      object-fit: cover;
+      display:block;
+      /* border: 1px solid rgba(167, 205, 58); */
+      /* border-radius: 15%; */
+    }
+
+    .brandText{ min-width:0; }
+    .brandText h1{
+      font-size: 16px;
+      margin:0;
+      letter-spacing:.2px;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+    .brandText p{
+      margin:0;
+      font-size:12px;
+      color:var(--muted);
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+
+    .actions{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap: wrap;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      padding:10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      cursor:pointer;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      user-select:none;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.10); }
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(167,205,58,.92), rgba(237,30,36,.86));
+      border-color: rgba(255,255,255,.18);
+    }
+    .btn.primary:hover{ filter: brightness(1.03); }
+    .btn.ghost{ background: rgba(255,255,255,.04); }
+
+    .card{
+      margin-top: 16px;
+      border:1px solid var(--line);
+      background: rgba(12,18,29,.78);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .split{
+      display:grid;
+      grid-template-columns: 420px 1fr;
+      gap: 14px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .split{ grid-template-columns: 1fr; }
+    }
+
+    .small{ font-size: 12px; color: var(--muted); }
+
+    .note{
+      border-left: 3px solid rgba(167,205,58,.85);
+      padding: 10px 12px;
+      background: rgba(167,205,58,.10);
+      border-radius: 12px;
+      color: rgba(238,242,255,.92);
+      margin-bottom: 12px;
+    }
+    .error{
+      border-left: 3px solid rgba(237,30,36,.85);
+      padding: 10px 12px;
+      background: rgba(237,30,36,.10);
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+
+    .form{
+      display:grid;
+      gap: 12px;
+    }
+    .field label{
+      display:block;
+      font-size: 12px;
+      color: var(--muted);
+      margin:0 0 6px;
+    }
+    .field input{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      outline:none;
+    }
+    .field input:focus{
+      border-color: rgba(167,205,58,.65);
+      box-shadow: 0 0 0 6px rgba(167,205,58,.12);
+    }
+
+    .previewRow{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+
+    /* Bigger manager photo */
+    .avatar{
+      width:86px;
+      height:86px;
+      flex: 0 0 86px;
+      border-radius: 999px;
+      overflow:hidden;
+      border:2px solid rgba(167,205,58,.55);
+      background: rgba(255,255,255,.06);
+      display:grid;
+      place-items:center;
+      box-shadow: 0 0 0 6px rgba(237,30,36,.10);
+    }
+    .avatar img{
+      width:100%;
+      height:100%;
+      object-fit: cover;
+      display:block;
+    }
+    .avatar .initials{
+      font-weight:800;
+      font-size: 22px;
+      color: rgba(238,242,255,.88);
+    }
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      flex-wrap: wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-top: 14px;
+    }
+
+    .search{
+      flex:1;
+      min-width: 220px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      padding: 10px 12px;
+      border-radius: 14px;
+    }
+    .search input{
+      width:100%;
+      border:none;
+      outline:none;
+      background:transparent;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .search input::placeholder{ color: rgba(167,178,195,.80); }
+
+    .grid{
+      margin-top: 12px;
+      display:grid;
+      gap: 14px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    @media (max-width: 900px){
+      .grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px){
+      .grid{ grid-template-columns: 1fr; } /* mobile = block */
+    }
+
+    .tile{
+      border:1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,.05);
+      padding: 14px;
+      display:flex;
+      gap: 14px;
+      align-items:center;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+    .tile:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.08);
+      border-color: rgba(255,255,255,.16);
+    }
+
+    .meta{ min-width:0; flex:1; }
+    .station{
+      font-weight: 900;
+      font-size: 14px;
+      margin:0 0 4px;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+    .manager{
+      margin:0;
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+
+    .empty{
+      margin-top: 12px;
+      border:1px dashed rgba(255,255,255,.18);
+      border-radius: 18px;
+      padding: 16px;
+      color: rgba(167,178,195,.9);
+    }
+
+    .footer{
+      margin-top: 16px;
+      text-align:center;
+      color: rgba(167,178,195,.75);
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logoBox">
+          <img src="mainland logo.jpeg" alt="Mainland Oil & Gas Ltd Logo">
+        </div>
+        <div class="brandText">
+          <h1>Station Map Dashboard</h1>
+          <p>Submit & view all stations</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn ghost" id="scrollToFormBtn" type="button">Add Station</button>
+        <button class="btn primary" id="scrollToDashBtn" type="button">View Dashboard</button>
+      </div>
+    </div>
+
+    <div class="split">
+      <!-- LEFT: Submit -->
+      <section id="formSection" class="card">
+        <div class="note">
+          Enter station details and upload the manager’s photo to update the dashboard.
+        </div>
+
+        <form id="stationForm" class="form">
+          <div class="field">
+            <label for="stationName">Station Name</label>
+            <input id="stationName" type="text" placeholder="e.g. Mainland Oil — Aba Station" required />
+          </div>
+
+          <div class="field">
+            <label for="managerName">Manager Name</label>
+            <input id="managerName" type="text" placeholder="e.g. Chinedu Okafor" required />
+          </div>
+
+          <div class="field">
+            <label for="managerPhoto">Manager Photo (JPG/PNG)</label>
+            <input id="managerPhoto" type="file" accept="image/*" required />
+            <div class="small" style="margin-top:8px;">Recommended: under 2MB.</div>
+          </div>
+
+          <div class="previewRow">
+            <div class="avatar">
+              <img id="previewImg" alt="Preview" style="display:none;">
+              <div id="previewInitials" class="initials">??</div>
+            </div>
+            <div class="small">Preview</div>
+          </div>
+
+          <div id="msgBox"></div>
+
+          <div class="actions">
+            <button class="btn primary" id="saveBtn" type="submit">Save Station</button>
+            <button class="btn" id="clearFormBtn" type="button">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- RIGHT: Dashboard -->
+      <section id="dashSection" class="card">
+        <div class="toolbar">
+          <div class="search">
+            <span class="small">🔎</span>
+            <input id="search" type="text" placeholder="Search station or manager name..." />
+          </div>
+          <div class="small"><strong id="count">0 stations</strong></div>
+        </div>
+
+        <div id="statusBox" style="margin-top:12px;"></div>
+        <div id="emptyState" class="empty" style="display:none;">
+          No stations yet. Add the first station using the form.
+        </div>
+
+        <div id="grid" class="grid"></div>
+      </section>
+    </div>
+
+    <div class="footer">© Mainland Oil & Gas Ltd</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, serverTimestamp,
+      query, orderBy, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+    import {
+      getStorage, ref, uploadBytes, getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-analytics.js";
+
+    // ======================
+    // Firebase CONFIG (YOUR PROJECT)
+    // ======================
+    const firebaseConfig = {
+      apiKey: "AIzaSyA7f2veV58RQ7-VbvuGbvSSpE3hA2oy3tk",
+      authDomain: "mainland-7305d.firebaseapp.com",
+      databaseURL: "https://mainland-7305d-default-rtdb.firebaseio.com",
+      projectId: "mainland-7305d",
+      storageBucket: "mainland-7305d.firebasestorage.app",
+      messagingSenderId: "59142906902",
+      appId: "1:59142906902:web:cad4aa0eca4a1be8448137",
+      measurementId: "G-PG8CYTZ8DF"
+    };
+
+    const app = initializeApp(firebaseConfig);
+
+    // Analytics is optional; keep it safe
+    try { getAnalytics(app); } catch (e) { /* ignore */ }
+
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+    const stationsCol = collection(db, "stations");
+
+    // Elements
+    const formSection = document.getElementById("formSection");
+    const dashSection = document.getElementById("dashSection");
+    document.getElementById("scrollToFormBtn").addEventListener("click", () => {
+      formSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    document.getElementById("scrollToDashBtn").addEventListener("click", () => {
+      dashSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    const form = document.getElementById("stationForm");
+    const stationNameEl = document.getElementById("stationName");
+    const managerNameEl = document.getElementById("managerName");
+    const photoEl = document.getElementById("managerPhoto");
+    const previewImg = document.getElementById("previewImg");
+    const previewInitials = document.getElementById("previewInitials");
+    const msgBox = document.getElementById("msgBox");
+    const saveBtn = document.getElementById("saveBtn");
+    const clearFormBtn = document.getElementById("clearFormBtn");
+
+    const searchEl = document.getElementById("search");
+    const countEl = document.getElementById("count");
+    const statusBox = document.getElementById("statusBox");
+    const emptyState = document.getElementById("emptyState");
+    const grid = document.getElementById("grid");
+
+    let photoFile = null;
+    let allStations = [];
+
+    function initials(name) {
+      const n = (name || "").trim();
+      if (!n) return "??";
+      const parts = n.split(/\s+/).filter(Boolean);
+      const a = (parts[0]?.[0] || "?").toUpperCase();
+      const b = (parts[1]?.[0] || "").toUpperCase();
+      return (a + b).slice(0, 2);
+    }
+
+    function setBox(kind, msg) {
+      if (!msg) {
+        statusBox.innerHTML = "";
+        return;
+      }
+      const cls = kind === "error" ? "error" : "note";
+      statusBox.innerHTML = `<div class="${cls}">${msg}</div>`;
+    }
+
+    function setMsg(kind, msg) {
+      if (!msg) {
+        msgBox.innerHTML = "";
+        return;
+      }
+      const cls = kind === "error" ? "error" : "note";
+      msgBox.innerHTML = `<div class="${cls}">${msg}</div>`;
+    }
+
+    function sanitizeFileName(name) {
+      return String(name || "").replace(/[^\w.-]+/g, "_");
+    }
+
+    // Preview + validation
+    managerNameEl.addEventListener("input", () => {
+      if (photoFile) return;
+      previewInitials.textContent = initials(managerNameEl.value);
+    });
+
+    photoEl.addEventListener("change", (e) => {
+      setMsg("", "");
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        photoEl.value = "";
+        photoFile = null;
+        setMsg("error", "Please upload a valid image file.");
+        return;
+      }
+      if (file.size > 2_000_000) {
+        photoEl.value = "";
+        photoFile = null;
+        setMsg("error", "Image too large (max 2MB). Use a smaller photo.");
+        return;
+      }
+
+      photoFile = file;
+
+      const url = URL.createObjectURL(file);
+      previewImg.src = url;
+      previewImg.style.display = "block";
+      previewInitials.style.display = "none";
+    });
+
+    clearFormBtn.addEventListener("click", () => {
+      form.reset();
+      photoFile = null;
+      previewImg.style.display = "none";
+      previewInitials.style.display = "grid";
+      previewInitials.textContent = "??";
+      setMsg("", "");
+    });
+
+    // Save to Firebase
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setMsg("", "");
+
+      const stationName = stationNameEl.value.trim();
+      const managerName = managerNameEl.value.trim();
+
+      if (!stationName) return setMsg("error", "Station name is required.");
+      if (!managerName) return setMsg("error", "Manager name is required.");
+      if (!photoFile) return setMsg("error", "Manager photo is required.");
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+
+      try {
+        // Upload photo
+        const safeStation = sanitizeFileName(stationName.toLowerCase());
+        const safeFile = sanitizeFileName(photoFile.name.toLowerCase());
+        const path = `stations/${safeStation}/${Date.now()}_${safeFile}`;
+
+        const storageRef = ref(storage, path);
+        await uploadBytes(storageRef, photoFile, { contentType: photoFile.type });
+        const photoUrl = await getDownloadURL(storageRef);
+
+        // Save station record
+        await addDoc(stationsCol, {
+          stationName,
+          managerName,
+          managerPhotoUrl: photoUrl,
+          createdAt: serverTimestamp()
+        });
+
+        setMsg("note", "Saved successfully! You’ll see it appear on the dashboard.");
+        clearFormBtn.click();
+        dashSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (err) {
+        console.error(err);
+        setMsg("error", "Failed to save. Check Firebase config + rules + internet connection.");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Station";
+      }
+    });
+
+    // Render dashboard
+    function render(list) {
+      grid.innerHTML = "";
+      countEl.textContent = `${list.length} station${list.length === 1 ? "" : "s"}`;
+
+      if (list.length === 0) {
+        emptyState.style.display = "block";
+        return;
+      }
+      emptyState.style.display = "none";
+
+      for (const s of list) {
+        const tile = document.createElement("div");
+        tile.className = "tile";
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+
+        if (s.managerPhotoUrl) {
+          const img = document.createElement("img");
+          img.alt = `${s.managerName || "Manager"} photo`;
+          img.src = s.managerPhotoUrl;
+          avatar.appendChild(img);
+        } else {
+          const ini = document.createElement("div");
+          ini.className = "initials";
+          ini.textContent = initials(s.managerName);
+          avatar.appendChild(ini);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+
+        const station = document.createElement("p");
+        station.className = "station";
+        station.textContent = s.stationName || "Unnamed Station";
+
+        const manager = document.createElement("p");
+        manager.className = "manager";
+        manager.textContent = s.managerName ? `Manager: ${s.managerName}` : "Manager: —";
+
+        meta.appendChild(station);
+        meta.appendChild(manager);
+
+        tile.appendChild(avatar);
+        tile.appendChild(meta);
+
+        grid.appendChild(tile);
+      }
+    }
+
+    function applyFilter() {
+      const q = (searchEl.value || "").trim().toLowerCase();
+      const filtered = !q
+        ? allStations
+        : allStations.filter(s => {
+            const a = (s.stationName || "").toLowerCase();
+            const b = (s.managerName || "").toLowerCase();
+            return a.includes(q) || b.includes(q);
+          });
+      render(filtered);
+    }
+
+    searchEl.addEventListener("input", applyFilter);
+
+    // Realtime listener
+    setBox("note", "Loading stations...");
+    const qy = query(stationsCol, orderBy("createdAt", "desc"));
+
+    onSnapshot(
+      qy,
+      (snap) => {
+        allStations = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        setBox("", "");
+        applyFilter();
+      },
+      (err) => {
+        console.error(err);
+        setBox("error", "Unable to load data. Check Firestore rules + Firebase config.");
+      }
+    );
+  </script>
+</body>
+</html>
