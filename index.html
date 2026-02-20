@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mainland Oil — Station Map Dashboard</title>
 
-  <!-- Favicon -->
   <link rel="shortcut icon" href="mainland logo.jpeg" type="image/x-icon">
 
   <style>
@@ -64,25 +63,22 @@
       min-width: 0;
     }
 
-    /* Logo space restored */
     .logoBox{
-      /* width:54px;
-      height:54px; */
+      width:100px;
+      /* height:100px; */
       border-radius:14px;
       /* border:1px solid rgba(255,255,255,.14); */
       /* background: rgba(255,255,255,.05); */
-      display:grid;
+      /* display:grid; */
       place-items:center;
-      /* overflow:hidden;
-      flex: 0 0 54px; */
+      overflow:hidden;
+      /* flex: 0 0 54px; */
     }
     .logoBox img{
       width:100%;
       height:100%;
       object-fit: cover;
       display:block;
-      /* border: 1px solid rgba(167, 205, 58); */
-      /* border-radius: 15%; */
     }
 
     .brandText{ min-width:0; }
@@ -142,14 +138,11 @@
       padding: 16px;
     }
 
-    .split{
-      display:grid;
-      grid-template-columns: 420px 1fr;
-      gap: 14px;
-      align-items:start;
-    }
-    @media (max-width: 980px){
-      .split{ grid-template-columns: 1fr; }
+    .pageTitle{
+      margin: 0 0 12px;
+      font-weight: 900;
+      letter-spacing: .2px;
+      font-size: 15px;
     }
 
     .small{ font-size: 12px; color: var(--muted); }
@@ -173,6 +166,7 @@
     .form{
       display:grid;
       gap: 12px;
+      max-width: 620px;
     }
     .field label{
       display:block;
@@ -333,70 +327,74 @@
       </div>
 
       <div class="actions">
-        <button class="btn ghost" id="scrollToFormBtn" type="button">Add Station</button>
-        <button class="btn primary" id="scrollToDashBtn" type="button">View Dashboard</button>
+        <button class="btn ghost" id="goSubmit" type="button">Upload Station</button>
+        <button class="btn primary" id="goDash" type="button">View Dashboard</button>
       </div>
     </div>
 
-    <div class="split">
-      <!-- LEFT: Submit -->
-      <section id="formSection" class="card">
-        <div class="note">
-          Enter station details and upload the manager’s photo to update the dashboard.
+    <!-- PAGE: SUBMIT -->
+    <section id="pageSubmit" class="card">
+      <h2 class="pageTitle">Upload Station</h2>
+
+      <div class="note">
+        Enter station details and upload the manager’s photo to update the dashboard.
+      </div>
+
+      <form id="stationForm" class="form">
+        <div class="field">
+          <label for="stationName">Station Name</label>
+          <input id="stationName" type="text" placeholder="e.g. Mainland Oil — Aba Station" required />
         </div>
 
-        <form id="stationForm" class="form">
-          <div class="field">
-            <label for="stationName">Station Name</label>
-            <input id="stationName" type="text" placeholder="e.g. Mainland Oil — Aba Station" required />
-          </div>
-
-          <div class="field">
-            <label for="managerName">Manager Name</label>
-            <input id="managerName" type="text" placeholder="e.g. Chinedu Okafor" required />
-          </div>
-
-          <div class="field">
-            <label for="managerPhoto">Manager Photo (JPG/PNG)</label>
-            <input id="managerPhoto" type="file" accept="image/*" required />
-            <div class="small" style="margin-top:8px;">Recommended: under 2MB.</div>
-          </div>
-
-          <div class="previewRow">
-            <div class="avatar">
-              <img id="previewImg" alt="Preview" style="display:none;">
-              <div id="previewInitials" class="initials">??</div>
-            </div>
-            <div class="small">Preview</div>
-          </div>
-
-          <div id="msgBox"></div>
-
-          <div class="actions">
-            <button class="btn primary" id="saveBtn" type="submit">Save Station</button>
-            <button class="btn" id="clearFormBtn" type="button">Clear</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- RIGHT: Dashboard -->
-      <section id="dashSection" class="card">
-        <div class="toolbar">
-          <div class="search">
-            <span class="small">🔎</span>
-            <input id="search" type="text" placeholder="Search station or manager name..." />
-          </div>
-          <div class="small"><strong id="count">0 stations</strong></div>
+        <div class="field">
+          <label for="managerName">Manager Name</label>
+          <input id="managerName" type="text" placeholder="e.g. Chinedu Okafor" required />
         </div>
 
-        <div id="statusBox" style="margin-top:12px;"></div>
-        <div id="emptyState" class="empty" style="display:none;">
-          No stations yet. Add the first station using the form.
+        <div class="field">
+          <label for="managerPhoto">Manager Photo (JPG/PNG)</label>
+          <input id="managerPhoto" type="file" accept="image/*" required />
+          <div class="small" style="margin-top:8px;">
+            Free mode: photo is compressed and stored in the database (keep it small).
+          </div>
         </div>
 
-        <div id="grid" class="grid"></div>
-      </section>
-    </div>
+        <div class="previewRow">
+          <div class="avatar">
+            <img id="previewImg" alt="Preview" style="display:none;">
+            <div id="previewInitials" class="initials">??</div>
+          </div>
+          <div class="small">Preview</div>
+        </div>
+
+        <div id="msgBox"></div>
+
+        <div class="actions">
+          <button class="btn primary" id="saveBtn" type="submit">Save Station</button>
+          <button class="btn" id="clearFormBtn" type="button">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PAGE: DASHBOARD -->
+    <section id="pageDashboard" class="card" style="display:none;">
+      <h2 class="pageTitle">Dashboard</h2>
+
+      <div class="toolbar">
+        <div class="search">
+          <span class="small">🔎</span>
+          <input id="search" type="text" placeholder="Search station or manager name..." />
+        </div>
+        <div class="small"><strong id="count">0 stations</strong></div>
+      </div>
+
+      <div id="statusBox" style="margin-top:12px;"></div>
+      <div id="emptyState" class="empty" style="display:none;">
+        No stations yet. Add the first station using the upload page.
+      </div>
+
+      <div id="grid" class="grid"></div>
+    </section>
 
     <div class="footer">© Mainland Oil & Gas Ltd</div>
   </div>
@@ -404,47 +402,46 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
     import {
-      getFirestore, collection, addDoc, serverTimestamp,
-      query, orderBy, onSnapshot
-    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-    import {
-      getStorage, ref, uploadBytes, getDownloadURL
-    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-analytics.js";
+      getDatabase, ref, push, set, onValue, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
-    // ======================
-    // Firebase CONFIG (YOUR PROJECT)
-    // ======================
+    // Firebase config (yours)
     const firebaseConfig = {
       apiKey: "AIzaSyA7f2veV58RQ7-VbvuGbvSSpE3hA2oy3tk",
       authDomain: "mainland-7305d.firebaseapp.com",
       databaseURL: "https://mainland-7305d-default-rtdb.firebaseio.com",
       projectId: "mainland-7305d",
-      storageBucket: "mainland-7305d.firebasestorage.app",
       messagingSenderId: "59142906902",
       appId: "1:59142906902:web:cad4aa0eca4a1be8448137",
       measurementId: "G-PG8CYTZ8DF"
     };
 
     const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
 
-    // Analytics is optional; keep it safe
-    try { getAnalytics(app); } catch (e) { /* ignore */ }
+    // NAV (dynamic pages)
+    const pageSubmit = document.getElementById("pageSubmit");
+    const pageDashboard = document.getElementById("pageDashboard");
+    const goSubmit = document.getElementById("goSubmit");
+    const goDash = document.getElementById("goDash");
 
-    const db = getFirestore(app);
-    const storage = getStorage(app);
-    const stationsCol = collection(db, "stations");
+    function showPage(page) {
+      const isSubmit = page === "submit";
+      pageSubmit.style.display = isSubmit ? "block" : "none";
+      pageDashboard.style.display = isSubmit ? "none" : "block";
+      location.hash = isSubmit ? "#submit" : "#dashboard";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    goSubmit.addEventListener("click", () => showPage("submit"));
+    goDash.addEventListener("click", () => showPage("dashboard"));
+
+    window.addEventListener("hashchange", () => {
+      const hash = (location.hash || "").replace("#", "");
+      showPage(hash === "dashboard" ? "dashboard" : "submit");
+    });
 
     // Elements
-    const formSection = document.getElementById("formSection");
-    const dashSection = document.getElementById("dashSection");
-    document.getElementById("scrollToFormBtn").addEventListener("click", () => {
-      formSection.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-    document.getElementById("scrollToDashBtn").addEventListener("click", () => {
-      dashSection.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-
     const form = document.getElementById("stationForm");
     const stationNameEl = document.getElementById("stationName");
     const managerNameEl = document.getElementById("managerName");
@@ -461,7 +458,7 @@
     const emptyState = document.getElementById("emptyState");
     const grid = document.getElementById("grid");
 
-    let photoFile = null;
+    let photoDataUrl = "";
     let allStations = [];
 
     function initials(name) {
@@ -474,69 +471,89 @@
     }
 
     function setBox(kind, msg) {
-      if (!msg) {
-        statusBox.innerHTML = "";
-        return;
-      }
+      if (!msg) { statusBox.innerHTML = ""; return; }
       const cls = kind === "error" ? "error" : "note";
       statusBox.innerHTML = `<div class="${cls}">${msg}</div>`;
     }
 
     function setMsg(kind, msg) {
-      if (!msg) {
-        msgBox.innerHTML = "";
-        return;
-      }
+      if (!msg) { msgBox.innerHTML = ""; return; }
       const cls = kind === "error" ? "error" : "note";
       msgBox.innerHTML = `<div class="${cls}">${msg}</div>`;
     }
 
-    function sanitizeFileName(name) {
-      return String(name || "").replace(/[^\w.-]+/g, "_");
+    async function compressToDataUrl(file, maxW = 700, quality = 0.72) {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+
+      await new Promise((res, rej) => {
+        img.onload = () => res();
+        img.onerror = () => rej(new Error("Image load failed"));
+        img.src = url;
+      });
+
+      const scale = Math.min(1, maxW / img.width);
+      const w = Math.round(img.width * scale);
+      const h = Math.round(img.height * scale);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+
+      URL.revokeObjectURL(url);
+      return canvas.toDataURL("image/jpeg", quality);
     }
 
     // Preview + validation
     managerNameEl.addEventListener("input", () => {
-      if (photoFile) return;
+      if (photoDataUrl) return;
       previewInitials.textContent = initials(managerNameEl.value);
     });
 
-    photoEl.addEventListener("change", (e) => {
+    photoEl.addEventListener("change", async (e) => {
       setMsg("", "");
       const file = e.target.files?.[0];
       if (!file) return;
 
       if (!file.type.startsWith("image/")) {
         photoEl.value = "";
-        photoFile = null;
+        photoDataUrl = "";
         setMsg("error", "Please upload a valid image file.");
         return;
       }
+
       if (file.size > 2_000_000) {
         photoEl.value = "";
-        photoFile = null;
+        photoDataUrl = "";
         setMsg("error", "Image too large (max 2MB). Use a smaller photo.");
         return;
       }
 
-      photoFile = file;
-
-      const url = URL.createObjectURL(file);
-      previewImg.src = url;
-      previewImg.style.display = "block";
-      previewInitials.style.display = "none";
+      try {
+        photoDataUrl = await compressToDataUrl(file);
+        previewImg.src = photoDataUrl;
+        previewImg.style.display = "block";
+        previewInitials.style.display = "none";
+      } catch (err) {
+        console.error(err);
+        photoDataUrl = "";
+        setMsg("error", "Could not process image. Try another one.");
+      }
     });
 
     clearFormBtn.addEventListener("click", () => {
       form.reset();
-      photoFile = null;
+      photoDataUrl = "";
       previewImg.style.display = "none";
       previewInitials.style.display = "grid";
       previewInitials.textContent = "??";
       setMsg("", "");
     });
 
-    // Save to Firebase
+    // Save to Realtime DB
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       setMsg("", "");
@@ -546,35 +563,28 @@
 
       if (!stationName) return setMsg("error", "Station name is required.");
       if (!managerName) return setMsg("error", "Manager name is required.");
-      if (!photoFile) return setMsg("error", "Manager photo is required.");
+      if (!photoDataUrl) return setMsg("error", "Manager photo is required.");
 
       saveBtn.disabled = true;
       saveBtn.textContent = "Saving...";
 
       try {
-        // Upload photo
-        const safeStation = sanitizeFileName(stationName.toLowerCase());
-        const safeFile = sanitizeFileName(photoFile.name.toLowerCase());
-        const path = `stations/${safeStation}/${Date.now()}_${safeFile}`;
+        const stationsRef = ref(db, "stations");
+        const newRef = push(stationsRef);
 
-        const storageRef = ref(storage, path);
-        await uploadBytes(storageRef, photoFile, { contentType: photoFile.type });
-        const photoUrl = await getDownloadURL(storageRef);
-
-        // Save station record
-        await addDoc(stationsCol, {
+        await set(newRef, {
           stationName,
           managerName,
-          managerPhotoUrl: photoUrl,
+          managerPhotoDataUrl: photoDataUrl,
           createdAt: serverTimestamp()
         });
 
-        setMsg("note", "Saved successfully! You’ll see it appear on the dashboard.");
+        setMsg("note", "Saved successfully! It will appear on the dashboard.");
         clearFormBtn.click();
-        dashSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        showPage("dashboard");
       } catch (err) {
         console.error(err);
-        setMsg("error", "Failed to save. Check Firebase config + rules + internet connection.");
+        setMsg("error", "Failed to save. Check Realtime Database rules + internet connection.");
       } finally {
         saveBtn.disabled = false;
         saveBtn.textContent = "Save Station";
@@ -599,10 +609,10 @@
         const avatar = document.createElement("div");
         avatar.className = "avatar";
 
-        if (s.managerPhotoUrl) {
+        if (s.managerPhotoDataUrl) {
           const img = document.createElement("img");
           img.alt = `${s.managerName || "Manager"} photo`;
-          img.src = s.managerPhotoUrl;
+          img.src = s.managerPhotoDataUrl;
           avatar.appendChild(img);
         } else {
           const ini = document.createElement("div");
@@ -648,20 +658,28 @@
 
     // Realtime listener
     setBox("note", "Loading stations...");
-    const qy = query(stationsCol, orderBy("createdAt", "desc"));
+    const stationsRef = ref(db, "stations");
 
-    onSnapshot(
-      qy,
+    onValue(
+      stationsRef,
       (snap) => {
-        allStations = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const val = snap.val() || {};
+        allStations = Object.entries(val).map(([id, data]) => ({ id, ...data }));
+        allStations.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         setBox("", "");
         applyFilter();
       },
       (err) => {
         console.error(err);
-        setBox("error", "Unable to load data. Check Firestore rules + Firebase config.");
+        setBox("error", "Unable to load data. Check Realtime Database rules + Firebase config.");
       }
     );
+
+    // Initial page based on URL
+    (() => {
+      const hash = (location.hash || "").replace("#", "");
+      showPage(hash === "dashboard" ? "dashboard" : "submit");
+    })();
   </script>
 </body>
 </html>
