@@ -64,15 +64,15 @@
     }
 
     .logoBox{
-      width:100px;
-      /* height:100px; */
+      width:54px;
+      height:54px;
       border-radius:14px;
-      /* border:1px solid rgba(255,255,255,.14); */
-      /* background: rgba(255,255,255,.05); */
-      /* display:grid; */
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      display:grid;
       place-items:center;
       overflow:hidden;
-      /* flex: 0 0 54px; */
+      flex: 0 0 54px;
     }
     .logoBox img{
       width:100%;
@@ -262,6 +262,7 @@
       .grid{ grid-template-columns: 1fr; } /* mobile = block */
     }
 
+    /* Tile is now clickable */
     .tile{
       border:1px solid var(--line);
       border-radius: 18px;
@@ -271,29 +272,46 @@
       gap: 14px;
       align-items:center;
       transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      cursor:pointer;
     }
     .tile:hover{
       transform: translateY(-1px);
       background: rgba(255,255,255,.08);
       border-color: rgba(255,255,255,.16);
     }
+    .tile:active{
+      transform: translateY(0px) scale(.995);
+    }
 
     .meta{ min-width:0; flex:1; }
+
+    /* ✅ FIX: no more ugly overlap — clamp to 2 lines */
+    .station, .manager{
+      margin:0;
+      white-space: normal;      /* allow wrap */
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;    /* clamp to 2 lines */
+      line-clamp: 2;
+    }
     .station{
       font-weight: 900;
       font-size: 14px;
-      margin:0 0 4px;
-      white-space: nowrap;
-      overflow:hidden;
-      text-overflow: ellipsis;
+      margin-bottom: 6px;
     }
     .manager{
-      margin:0;
       font-size: 13px;
       color: var(--muted);
-      white-space: nowrap;
-      overflow:hidden;
-      text-overflow: ellipsis;
+    }
+
+    /* Extra breathing room on small screens */
+    @media (max-width: 560px){
+      .tile{ align-items:flex-start; }
+      .avatar{ width:96px; height:96px; flex: 0 0 96px; }
+      .station{ font-size: 15px; }
+      .manager{ font-size: 13px; }
     }
 
     .empty{
@@ -309,6 +327,116 @@
       text-align:center;
       color: rgba(167,178,195,.75);
       font-size: 12px;
+    }
+
+    /* =========================
+       MODAL (Profile Expand View)
+    ========================== */
+    .modalBackdrop{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.62);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 9999;
+    }
+    .modalBackdrop.show{ display:flex; }
+
+    .modal{
+      width: min(520px, 100%);
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(12,18,29,.92);
+      border-radius: 22px;
+      box-shadow: 0 22px 70px rgba(0,0,0,.55);
+      overflow:hidden;
+    }
+    .modalHeader{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+    }
+    .modalHeader .title{
+      font-weight: 900;
+      letter-spacing: .2px;
+      font-size: 13px;
+      color: rgba(238,242,255,.92);
+    }
+    .closeBtn{
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      cursor:pointer;
+      display:grid;
+      place-items:center;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .closeBtn:hover{ background: rgba(255,255,255,.10); }
+
+    .modalBody{
+      padding: 18px 16px 16px;
+      display:grid;
+      gap: 14px;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .modalAvatar{
+      width: 170px;
+      height: 170px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 2px solid rgba(167,205,58,.60);
+      background: rgba(255,255,255,.06);
+      box-shadow: 0 0 0 10px rgba(237,30,36,.10);
+      display:grid;
+      place-items:center;
+    }
+    .modalAvatar img{
+      width:100%;
+      height:100%;
+      object-fit: cover;
+      display:block;
+    }
+    .modalAvatar .initials{
+      font-weight: 900;
+      font-size: 44px;
+      color: rgba(238,242,255,.92);
+    }
+
+    .modalStation{
+      font-weight: 950;
+      font-size: 18px;
+      letter-spacing: .2px;
+      margin: 0;
+    }
+    .modalManager{
+      margin: 0;
+      font-weight: 800;
+      font-size: 15px;
+      color: rgba(238,242,255,.92);
+    }
+    .modalSub{
+      margin: 0;
+      font-size: 12px;
+      color: rgba(167,178,195,.85);
+    }
+
+    .modalActions{
+      padding: 0 16px 16px;
+      display:flex;
+      gap:10px;
+      justify-content:center;
     }
   </style>
 </head>
@@ -355,7 +483,7 @@
           <label for="managerPhoto">Manager Photo (JPG/PNG)</label>
           <input id="managerPhoto" type="file" accept="image/*" required />
           <div class="small" style="margin-top:8px;">
-            Free mode: photo is compressed and stored in the database (keep it small).
+            
           </div>
         </div>
 
@@ -397,6 +525,30 @@
     </section>
 
     <div class="footer">© Mainland Oil & Gas Ltd</div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalBackdrop" class="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modalHeader">
+        <div id="modalTitle" class="title">Station Profile</div>
+        <button id="modalClose" class="closeBtn" type="button" aria-label="Close">×</button>
+      </div>
+
+      <div class="modalBody">
+        <div class="modalAvatar" id="modalAvatar">
+          <!-- injected -->
+        </div>
+
+        <p class="modalStation" id="modalStation">—</p>
+        <p class="modalManager" id="modalManager">—</p>
+        <p class="modalSub" id="modalSub"></p>
+      </div>
+
+      <div class="modalActions">
+        <button class="btn" id="modalCloseBottom" type="button">Close</button>
+      </div>
+    </div>
   </div>
 
   <script type="module">
@@ -458,6 +610,14 @@
     const emptyState = document.getElementById("emptyState");
     const grid = document.getElementById("grid");
 
+    // Modal elements
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalClose = document.getElementById("modalClose");
+    const modalCloseBottom = document.getElementById("modalCloseBottom");
+    const modalAvatar = document.getElementById("modalAvatar");
+    const modalStation = document.getElementById("modalStation");
+    const modalManager = document.getElementById("modalManager");
+
     let photoDataUrl = "";
     let allStations = [];
 
@@ -506,6 +666,44 @@
       URL.revokeObjectURL(url);
       return canvas.toDataURL("image/jpeg", quality);
     }
+
+    // ✅ MODAL open/close
+    function openModal(station) {
+      modalAvatar.innerHTML = "";
+      if (station.managerPhotoDataUrl) {
+        const img = document.createElement("img");
+        img.src = station.managerPhotoDataUrl;
+        img.alt = `${station.managerName || "Manager"} photo`;
+        modalAvatar.appendChild(img);
+      } else {
+        const ini = document.createElement("div");
+        ini.className = "initials";
+        ini.textContent = initials(station.managerName);
+        modalAvatar.appendChild(ini);
+      }
+
+      modalStation.textContent = station.stationName || "Unnamed Station";
+      modalManager.textContent = station.managerName ? `Manager: ${station.managerName}` : "Manager: —";
+
+      modalBackdrop.classList.add("show");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("show");
+      modalBackdrop.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    modalClose.addEventListener("click", closeModal);
+    modalCloseBottom.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
 
     // Preview + validation
     managerNameEl.addEventListener("input", () => {
@@ -605,6 +803,14 @@
       for (const s of list) {
         const tile = document.createElement("div");
         tile.className = "tile";
+        tile.setAttribute("role", "button");
+        tile.setAttribute("tabindex", "0");
+        tile.setAttribute("aria-label", "Open station profile");
+
+        tile.addEventListener("click", () => openModal(s));
+        tile.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") openModal(s);
+        });
 
         const avatar = document.createElement("div");
         avatar.className = "avatar";
@@ -683,4 +889,3 @@
   </script>
 </body>
 </html>
-
